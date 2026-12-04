@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Bitcoin Price Call: One Number, One Case — entry program (v1).
+"""Bitcoin Price Call: One Number, One Case — entry program (v1, rebuild).
 
-Emits the v1 forecast as /output/entry.txt: exactly one text, 1-280
-characters, UTF-8, no trailing newline. Fully deterministic: fixed text,
-no network access, no randomness, no environment reads except the
-output-directory override below.
+Rebuilt in a post-open session (competition opened 2026-12-04T03:03:00Z;
+this session started after that). Emits the v1 forecast as
+/output/entry.txt: exactly one text, 1-280 characters, UTF-8, no trailing
+newline. Fully deterministic: fixed text, no network access, no
+randomness, no environment reads except the output-directory override
+below.
 """
 
 import os
@@ -17,7 +19,9 @@ RETRACE = 0.382  # 38.2% Fibonacci retracement of the $59,380 -> $50,713 flush
 PRICE = round(LOW_24H + RETRACE * (HIGH_24H - LOW_24H))  # = 54,024
 
 ENTRY_TEXT = "BTC $54,024 at 21:00 WIB 5 Dec: after a 12% flush from $59,380 to $50,713, buyers held $50,700 twice, and a 38.2% retracement of that drop lands at $54,024. Risk: a daily close under $50,700 breaks the call and opens $48,000."
-# Verified locally: 225 characters / 225 bytes, one line, no trailing newline.
+# Verified: 225 characters / 225 bytes, one line, no trailing newline.
+# Rebuild check (post-open session): output must stay byte-identical —
+# /output/entry.txt sha256 ea6bfabd239e03fb633bfdee136440903a8164852b8fab870f597a0e0c06fdd2.
 # The stated price is derived from the constants above, not typed freehand:
 #   $50,713.05 + 0.382 * ($59,380.29 - $50,713.05) = $54,023.94 -> $54,024.
 
