@@ -78,3 +78,11 @@
 - Bentuk submit: **--source** (bukan --repo-url): kit check menulis source_bundle note "submit --source"; repo ini TIDAK punya .makefun/owner.json sehingga --repo-url akan gagal repo_owner. Commit submit = HEAD terbaru setelah commit ini.
 - Gerbang kelas forecast (RULES.txt, 5 kriteria juri): harga+jam+alasan ada; satu angka tegas; alasan konkret berlevel ($59.380/$50.713/-12%/38,2%); jalur bukti→angka aritmetik (main.py assert harga turunan); risiko eksplisit. AMATI.md mendokumentasikan 3 varian + kalibrasi horizon. Validasi offline lane = derivasi aritmetik terhitung kode + perbandingan 3 varian (entri teks, tanpa model LOO).
 - Local HEAD sebelum submit: c1167fd4ab5dce3241ffee9fec1ac69a9141267c (main.py + README + muse-usage.jsonl).
+
+## SUBMITTED — slot 1 (4 Des 2026, 10:56 WIB)
+- Submission id: 01a23f32-020e-75c4-bc46-03c962e18090
+- Claim code: AF-VDRCA-ACE8E-9R95R-T5SHS
+- Bentuk: --source, commit lokal 8d018d0b1e588846b4a05f2fbf7f516f2c538d34 (commit GitHub 61bd18b631b7fe7f54deefb94f37f9cfbd84bc61, parent remote 82ca74f3).
+- Server: accepted HTTP 202, stage scored (round 1), checks lolos (account_wallet, competition_open, quota).
+- Kuota sesudah: entries_made 1, kept 1, left 4, day left 4/5. R1 tutup 21:38 WIB 4 Des.
+- CATATAN judul: judul tersimpan "BTC 4,024 at 21:00 WIB 5 Dec" — "$5" hilang karena ekspansi shell $54 di perintah submit (kosmetik saja; teks entri yang dinilai juri tetap "$54,024", sha ea6bfabd). Jangan bakar slot 2 untuk judul.
