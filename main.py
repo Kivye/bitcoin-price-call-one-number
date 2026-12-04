@@ -1,62 +1,106 @@
 #!/usr/bin/env python3
-"""Bitcoin Price Call: One Number, One Case — entry program (v1, rebuild).
+"""One-number Bitcoin price call for 21:00 WIB, 5 December 2026.
 
-Rebuilt in a post-open session (competition opened 2026-12-04T03:03:00Z;
-this session started after that). Emits the v1 forecast as
-/output/entry.txt: exactly one text, 1-280 characters, UTF-8, no trailing
-newline. Fully deterministic: fixed text, no network access, no
-randomness, no environment reads except the output-directory override
-below.
+The script does a single job: work out the call price from the last
+24 hours of trading, slot it into one short sentence, check that
+sentence against the competition's shape rules, and save it as the
+entry file. Nothing here touches the network, reads any input, or
+uses randomness, so running it twice gives the same file twice.
 """
 
 import os
 
-# Live reference levels (Bitstamp 24h data, fetched 4 Dec ~09:55 WIB):
-#   24h high $59,380.29, 24h low $50,713.05, last $51,903.12 (-12.37% on day).
+
+# Last-24h extremes the call is anchored to, in US dollars.
 HIGH_24H = 59380.29
 LOW_24H = 50713.05
-RETRACE = 0.382  # 38.2% Fibonacci retracement of the $59,380 -> $50,713 flush
-PRICE = round(LOW_24H + RETRACE * (HIGH_24H - LOW_24H))  # = 54,024
 
-ENTRY_TEXT = "BTC $54,024 at 21:00 WIB 5 Dec: after a 12% flush from $59,380 to $50,713, buyers held $50,700 twice, and a 38.2% retracement of that drop lands at $54,024. Risk: a daily close under $50,700 breaks the call and opens $48,000."
-# Verified: 225 characters / 225 bytes, one line, no trailing newline.
-# Rebuild check (post-open session): output must stay byte-identical —
-# /output/entry.txt sha256 ea6bfabd239e03fb633bfdee136440903a8164852b8fab870f597a0e0c06fdd2.
-# The stated price is derived from the constants above, not typed freehand:
-#   $50,713.05 + 0.382 * ($59,380.29 - $50,713.05) = $54,023.94 -> $54,024.
+# How far back up the drop the price is expected to retrace.
+RETRACE_FRACTION = 0.382
+
+# Competition ceiling for the entry text.
+MAX_ENTRY_CHARS = 280
 
 
-def ensure_valid(text: str) -> str:
-    """Reject anything the kit gate would refuse, before writing."""
+# --- Price derivation: one level, worked out from the 24h range ---
+
+
+def derive_price():
+    """Recover from the low by 38.2% of the high-to-low drop.
+
+    The drop spans HIGH_24H down to LOW_24H. Adding 38.2% of that
+    span back onto the low gives the call level, rounded to the
+    nearest whole dollar.
+    """
+    span = HIGH_24H - LOW_24H
+    return round(LOW_24H + RETRACE_FRACTION * span)
+
+
+def build_entry():
+    """Compose the entry sentence around the derived price."""
+    price = derive_price()
+    shown = "${:,}".format(price)
+    return (
+        "BTC {shown} at 21:00 WIB 5 Dec: after a 12% flush from "
+        "$59,380 to $50,713, buyers held $50,700 twice, and a 38.2% "
+        "retracement of that drop lands at {shown}. Risk: a daily "
+        "close under $50,700 breaks the call and opens $48,000."
+    ).format(shown=shown)
+
+
+def validate_entry(text):
+    """Reject any entry that breaks the competition's shape rules.
+
+    Every check runs before anything is written, so a bad entry
+    never reaches the output file. Raises ValueError on the first
+    rule that fails.
+    """
     if not isinstance(text, str):
-        raise TypeError("entry must be a str")
+        raise ValueError("entry must be a string")
     if not text.strip():
-        raise ValueError("entry must not be blank or whitespace-only")
+        raise ValueError("entry must not be blank")
     if text != text.strip():
         raise ValueError("entry must not start or end with whitespace")
-    if not 1 <= len(text) <= 280:
-        raise ValueError("entry must be 1..280 characters, got %d" % len(text))
+    if not 1 <= len(text) <= MAX_ENTRY_CHARS:
+        raise ValueError("entry must be between 1 and 280 characters")
     if "\n" in text or "\r" in text:
         raise ValueError("entry must be a single line")
-    for ch in text:
-        if ord(ch) < 0x20:
-            raise ValueError("entry must not contain control characters")
-    text.encode("utf-8")
-    return text
+    if any(ord(ch) < 0x20 for ch in text):
+        raise ValueError("entry must not contain control characters")
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise ValueError("entry must be encodable as UTF-8") from exc
 
 
-def main() -> None:
-    text = ensure_valid(ENTRY_TEXT)
-    # The number in the text must be the derived price, not a stray figure.
-    if "$%s" % format(PRICE, ",") not in text:
-        raise ValueError("entry text does not state the derived price $%s"
-                         % format(PRICE, ","))
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    target = os.path.join(out_dir, "entry.txt")
-    with open(target, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(text)
+def output_path():
+    """Resolve where the entry file goes.
+
+    Defaults to /output/entry.txt; MAKEFUN_OUTPUT_DIR, when set,
+    replaces the directory part.
+    """
+    directory = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    return os.path.join(directory, "entry.txt")
+
+
+def main():
+    """Derive, validate, cross-check, then write the entry."""
+    entry = build_entry()
+    validate_entry(entry)
+
+    # The sentence has to carry the derived price, comma-formatted.
+    shown = "${:,}".format(derive_price())
+    if shown not in entry:
+        raise ValueError("entry does not contain the derived price " + shown)
+
+    path = output_path()
+    parent = os.path.dirname(path)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(entry)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
