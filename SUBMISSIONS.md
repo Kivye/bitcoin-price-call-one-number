@@ -29,7 +29,8 @@
 ## Repo GitHub
 - Repo: https://github.com/Kivye/bitcoin-price-call-one-number (publik, dibuat 10:06 WIB — SETELAH buka; repo pertama bernama slug dibuat 09:58 WIB SEBELUM buka dan DITINGGALKAN karena repo_created_after_open akan gagal — repo itu https://github.com/Kivye/u-azazex-bitcoin-price-call-one-number-one-case-95e06b78, token tanpa scope delete jadi tidak bisa dihapus, abaikan saja).
 - Remote commit (Git Data API, root commit): `2d83eb2249e07a900e4b7c18e02aa3d4c32ed1a3` — tree 6/6 blob sha IDENTIK dengan tree HEAD lokal (verifikasi kode).
-- Local HEAD: `925ecd257e5efd3994f89c50cfc9d3434a69e33e` (anchor 42bbfd4 → LICENSE 9e78e9e → v1 3f12f47 → README fix 2bb640e → main.py revisi 925ecd2).
+- Remote HEAD final: `da5d3d68c093e6f9ad3bea277105c61a582dcd0d` (f062daac + update main.py revisi) — tree 8/8 blob sha IDENTIK dengan local HEAD `8cbbded9a41596c73158413f8afa67aaaef53c65` (verifikasi kode). **Commit inilah yang di-submit.**
+- Local HEAD: `8cbbded9a41596c73158413f8afa67aaaef53c65` (anchor 42bbfd4 → LICENSE 9e78e9e → v1 3f12f47 → README fix 2bb640e → main.py revisi 925ecd2 → SUBMISSIONS+transcripts 8cbbded).
 - Repo About: homepage https://make.fun/bounty/u-azazex-bitcoin-price-call-one-number-one-case-95e06b78 + topic `makefun` (PATCH 200).
 - README: 3 badge make.fun (kompetisi + rank + reward, owner/repo baru).
 
