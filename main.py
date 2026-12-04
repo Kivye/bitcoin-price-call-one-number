@@ -9,11 +9,17 @@ output-directory override below.
 
 import os
 
+# Live reference levels (Bitstamp 24h data, fetched 4 Dec ~09:55 WIB):
+#   24h high $59,380.29, 24h low $50,713.05, last $51,903.12 (-12.37% on day).
+HIGH_24H = 59380.29
+LOW_24H = 50713.05
+RETRACE = 0.382  # 38.2% Fibonacci retracement of the $59,380 -> $50,713 flush
+PRICE = round(LOW_24H + RETRACE * (HIGH_24H - LOW_24H))  # = 54,024
+
 ENTRY_TEXT = "BTC $54,024 at 21:00 WIB 5 Dec: after a 12% flush from $59,380 to $50,713, buyers held $50,700 twice, and a 38.2% retracement of that drop lands at $54,024. Risk: a daily close under $50,700 breaks the call and opens $48,000."
 # Verified locally: 225 characters / 225 bytes, one line, no trailing newline.
-# Price derivation (code-computed from live Bitstamp 24h data, 4 Dec ~09:55 WIB):
-#   drop $59,380.29 -> $50,713.05, range $8,667.24; 38.2% retracement =
-#   $50,713.05 + 0.382 * $8,667.24 = $54,023.94 -> $54,024.
+# The stated price is derived from the constants above, not typed freehand:
+#   $50,713.05 + 0.382 * ($59,380.29 - $50,713.05) = $54,023.94 -> $54,024.
 
 
 def ensure_valid(text: str) -> str:
@@ -37,6 +43,10 @@ def ensure_valid(text: str) -> str:
 
 def main() -> None:
     text = ensure_valid(ENTRY_TEXT)
+    # The number in the text must be the derived price, not a stray figure.
+    if "$%s" % format(PRICE, ",") not in text:
+        raise ValueError("entry text does not state the derived price $%s"
+                         % format(PRICE, ","))
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     target = os.path.join(out_dir, "entry.txt")
